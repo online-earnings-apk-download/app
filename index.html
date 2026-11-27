@@ -10,14 +10,14 @@
     id="preloadBanner"
     rel="preload"
     as="image"
-    href="https://raw.githubusercontent.com/shahidnewaz258258258-beep/online-earning/main/pageDownload.jpeg"
+    href="https://raw.githubusercontent.com/online-earnings-apk-download/app/main/pageDownload.jpeg"
     fetchpriority="high"
   />
   <link
     id="preloadIcon"
     rel="preload"
     as="image"
-    href="https://raw.githubusercontent.com/shahidnewaz258258258-beep/online-earning/main/apklogo.jpeg"
+    href="https://raw.githubusercontent.com/online-earnings-apk-download/app/main/apklogo.jpeg"
     fetchpriority="high"
   />
 
@@ -57,7 +57,6 @@
       width: 100%;
       max-width: 540px;
       margin: 0 auto;
-      /* Space at bottom so sticky bar never covers important image area */
       padding-bottom: 92px;
       background: var(--bg-dark);
       min-height: 100vh;
@@ -73,7 +72,6 @@
       overflow: hidden;
     }
 
-    /* Keep image visible so it shows softly behind the blurred overlay while loading */
     .hero-image {
       width: 100%;
       height: auto;
@@ -85,7 +83,7 @@
       user-drag: none;
     }
 
-    /* Full-Page Blurred Loading Overlay above everything (including bottom strip) */
+    /* Full-Page Blurred Loading Overlay */
     .loading-overlay {
       position: fixed;
       inset: 0;
@@ -96,7 +94,6 @@
       align-items: center;
       justify-content: center;
       gap: 12px;
-      /* Light translucent tint + blur so the image underneath remains visible & softly blurred */
       background: rgba(7, 19, 41, 0.24);
       backdrop-filter: blur(6px);
       -webkit-backdrop-filter: blur(6px);
@@ -141,7 +138,6 @@
       }
     }
 
-    /* Smooth blend into bottom bar so it feels like one unified screen */
     .hero-fade {
       position: absolute;
       left: 0;
@@ -184,7 +180,6 @@
       flex: 1;
     }
 
-    /* Mobile App Icon Style Frame */
     .app-icon-box {
       width: 52px;
       height: 52px;
@@ -232,7 +227,6 @@
       text-overflow: ellipsis;
     }
 
-    /* Download Button */
     .download-btn {
       flex-shrink: 0;
       display: inline-flex;
@@ -284,19 +278,17 @@
   </style>
 </head>
 <body>
-  <!-- Full-Page Blur + Circular Spinner Overlay above everything until images load -->
   <div id="loadingOverlay" class="loading-overlay" aria-live="polite" aria-label="Loading page">
     <div class="spinner-ring" role="status"></div>
     <span id="loadingLabel" class="loading-label">Loading...</span>
   </div>
 
   <main class="page-wrapper">
-    <!-- Top Banner Image -->
     <section id="heroSection" class="hero-section">
       <img
         id="heroBanner"
         class="hero-image"
-        src="https://raw.githubusercontent.com/shahidnewaz258258258-beep/online-earning/main/pageDownload.jpeg"
+        src="https://raw.githubusercontent.com/online-earnings-apk-download/app/main/pageDownload.jpeg"
         alt="Online Earnings Banner"
         fetchpriority="high"
         decoding="async"
@@ -305,16 +297,14 @@
     </section>
   </main>
 
-  <!-- Bottom Patti / App Strip -->
   <footer class="bottom-strip" role="region" aria-label="App Download Bar">
     <div class="strip-inner">
       <div class="app-info">
-        <!-- App Icon Style Image -->
         <div class="app-icon-box">
           <img
             id="appIcon"
             class="app-icon-img"
-            src="https://raw.githubusercontent.com/shahidnewaz258258258-beep/online-earning/main/apklogo.jpeg"
+            src="https://raw.githubusercontent.com/online-earnings-apk-download/app/main/apklogo.jpeg"
             alt="Online Earnings Icon"
             fetchpriority="high"
             decoding="async"
@@ -338,11 +328,8 @@
   </footer>
 
   <script>
-    // Jab aap GitHub APK release ka direct download link dein, to yahan replace kar dein:
+    // GitHub Release ka direct APK download link yahan paste karein:
     const APK_DOWNLOAD_URL = "";
-
-    // Agar aap neeche wali patti ke app icon ka link baad mein badalna chahein to yahan update kar sakte hain:
-    const APP_ICON_URL = "https://raw.githubusercontent.com/shahidnewaz258258258-beep/online-earning/main/apklogo.jpeg";
 
     const heroBanner = document.getElementById("heroBanner");
     const appIcon = document.getElementById("appIcon");
@@ -350,7 +337,6 @@
     const loadingOverlay = document.getElementById("loadingOverlay");
     const loadingLabel = document.getElementById("loadingLabel");
 
-    // Disable long-press context menu and image dragging across the page
     document.addEventListener("contextmenu", (e) => {
       e.preventDefault();
       e.stopPropagation();
@@ -361,7 +347,6 @@
       e.stopPropagation();
     }, true);
 
-    // Block clicks on the page while overlay is active
     function blockClicksWhileLoading(e) {
       if (!loadingOverlay.classList.contains("is-hidden")) {
         e.preventDefault();
@@ -407,9 +392,6 @@
     }
 
     window.addEventListener("DOMContentLoaded", () => {
-      if (APP_ICON_URL && APP_ICON_URL.trim() !== "") {
-        appIcon.src = APP_ICON_URL.trim();
-      }
       initMediaLoader();
     });
 
