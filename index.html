@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Online Earnings — Download</title>
+
+  <!-- High-priority preload so the banner and app icon fetch immediately -->
+  <link
+    id="preloadBanner"
+    rel="preload"
+    as="image"
+    href="https://raw.githubusercontent.com/shahidnewaz258258258-beep/online-earning/main/pageDownload.jpeg"
+    fetchpriority="high"
+  />
+  <link
+    id="preloadIcon"
+    rel="preload"
+    as="image"
+    href="https://raw.githubusercontent.com/shahidnewaz258258258-beep/online-earning/main/apklogo.jpeg"
+    fetchpriority="high"
+  />
+
+  <style>
+    :root {
+      --bg-dark: #071329;
+      --bar-bg: rgba(7, 22, 48, 0.96);
+      --bar-border: rgba(255, 255, 255, 0.14);
+      --text-main: #ffffff;
+      --text-sub: #b8d0f0;
+      --btn-start: #ff9d1c;
+      --btn-end: #ff6a00;
+      --btn-shadow: rgba(255, 115, 0, 0.42);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      -webkit-touch-callout: none;
+      -webkit-user-select: none;
+      user-select: none;
+    }
+
+    html, body {
+      width: 100%;
+      min-height: 100%;
+      background-color: var(--bg-dark);
+      color: var(--text-main);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      overflow-x: hidden;
+    }
+
+    /* Main Page Container */
+    .page-wrapper {
+      width: 100%;
+      max-width: 540px;
+      margin: 0 auto;
+      /* Space at bottom so sticky bar never covers important image area */
+      padding-bottom: 92px;
+      background: var(--bg-dark);
+      min-height: 100vh;
+    }
+
+    /* Hero / Banner Image Section */
+    .hero-section {
+      width: 100%;
+      min-height: 78vh;
+      position: relative;
+      line-height: 0;
+      background: radial-gradient(circle at top, #123166 0%, var(--bg-dark) 75%);
+      overflow: hidden;
+    }
+
+    /* Keep image visible so it shows softly behind the blurred overlay while loading */
+    .hero-image {
+      width: 100%;
+      height: auto;
+      display: block;
+      object-fit: cover;
+      opacity: 1;
+      transition: filter 0.3s ease;
+      -webkit-user-drag: none;
+      user-drag: none;
+    }
+
+    /* Full-Page Blurred Loading Overlay above everything (including bottom strip) */
+    .loading-overlay {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      /* Light translucent tint + blur so the image underneath remains visible & softly blurred */
+      background: rgba(7, 19, 41, 0.24);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      z-index: 2000;
+      opacity: 1;
+      visibility: visible;
+      transition: opacity 0.3s ease, visibility 0.3s ease;
+      pointer-events: auto;
+      touch-action: none;
+      user-select: none;
+    }
+
+    .loading-overlay.is-hidden {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      touch-action: auto;
+    }
+
+    .spinner-ring {
+      width: 54px;
+      height: 54px;
+      border-radius: 50%;
+      border: 4px solid rgba(255, 255, 255, 0.28);
+      border-top-color: #ff9d1c;
+      border-right-color: #ff6a00;
+      animation: spinCircle 0.8s linear infinite;
+      box-shadow: 0 0 22px rgba(255, 136, 0, 0.45);
+    }
+
+    .loading-label {
+      font-size: 13px;
+      font-weight: 600;
+      color: #ffffff;
+      letter-spacing: 0.3px;
+      text-shadow: 0 2px 8px rgba(0, 0, 0, 0.85);
+    }
+
+    @keyframes spinCircle {
+      to {
+        transform: rotate(360deg);
+      }
+    }
+
+    /* Smooth blend into bottom bar so it feels like one unified screen */
+    .hero-fade {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 36px;
+      background: linear-gradient(to bottom, rgba(7, 19, 41, 0), rgba(7, 19, 41, 0.92));
+      pointer-events: none;
+    }
+
+    /* Bottom App Strip / Patti */
+    .bottom-strip {
+      position: fixed;
+      left: 50%;
+      bottom: 0;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 540px;
+      background: var(--bar-bg);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-top: 1px solid var(--bar-border);
+      box-shadow: 0 -8px 28px rgba(0, 0, 0, 0.55);
+      z-index: 999;
+      padding: 10px 14px calc(10px + env(safe-area-inset-bottom));
+    }
+
+    .strip-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .app-info {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      min-width: 0;
+      flex: 1;
+    }
+
+    /* Mobile App Icon Style Frame */
+    .app-icon-box {
+      width: 52px;
+      height: 52px;
+      border-radius: 13px;
+      overflow: hidden;
+      flex-shrink: 0;
+      border: 1.5px solid rgba(255, 255, 255, 0.32);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5), inset 0 1px 1px rgba(255, 255, 255, 0.35);
+      background: #0d2754;
+    }
+
+    .app-icon-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center;
+      display: block;
+      -webkit-user-drag: none;
+      user-drag: none;
+    }
+
+    .app-meta {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    .app-title {
+      font-size: 15px;
+      font-weight: 700;
+      line-height: 1.25;
+      color: var(--text-main);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      letter-spacing: 0.2px;
+    }
+
+    .app-subtitle {
+      font-size: 11.5px;
+      color: var(--text-sub);
+      margin-top: 2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Download Button */
+    .download-btn {
+      flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding: 11px 18px;
+      border: none;
+      border-radius: 12px;
+      background: linear-gradient(135deg, var(--btn-start), var(--btn-end));
+      color: #ffffff;
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: 0.3px;
+      cursor: pointer;
+      box-shadow: 0 5px 16px var(--btn-shadow);
+      transition: transform 0.14s ease, box-shadow 0.14s ease, filter 0.14s ease;
+    }
+
+    .download-btn:hover {
+      filter: brightness(1.06);
+    }
+
+    .download-btn:active {
+      transform: scale(0.96);
+      box-shadow: 0 2px 8px var(--btn-shadow);
+    }
+
+    .download-btn svg {
+      width: 17px;
+      height: 17px;
+      fill: currentColor;
+      flex-shrink: 0;
+    }
+
+    .status-toast {
+      margin-top: 6px;
+      font-size: 11.5px;
+      color: #8be9a8;
+      text-align: center;
+      min-height: 16px;
+      opacity: 0;
+      transition: opacity 0.2s ease;
+    }
+
+    .status-toast.show {
+      opacity: 1;
+    }
+  </style>
+</head>
+<body>
+  <!-- Full-Page Blur + Circular Spinner Overlay above everything until images load -->
+  <div id="loadingOverlay" class="loading-overlay" aria-live="polite" aria-label="Loading page">
+    <div class="spinner-ring" role="status"></div>
+    <span id="loadingLabel" class="loading-label">Loading...</span>
+  </div>
+
+  <main class="page-wrapper">
+    <!-- Top Banner Image -->
+    <section id="heroSection" class="hero-section">
+      <img
+        id="heroBanner"
+        class="hero-image"
+        src="https://raw.githubusercontent.com/shahidnewaz258258258-beep/online-earning/main/pageDownload.jpeg"
+        alt="Online Earnings Banner"
+        fetchpriority="high"
+        decoding="async"
+      />
+      <div class="hero-fade"></div>
+    </section>
+  </main>
+
+  <!-- Bottom Patti / App Strip -->
+  <footer class="bottom-strip" role="region" aria-label="App Download Bar">
+    <div class="strip-inner">
+      <div class="app-info">
+        <!-- App Icon Style Image -->
+        <div class="app-icon-box">
+          <img
+            id="appIcon"
+            class="app-icon-img"
+            src="https://raw.githubusercontent.com/shahidnewaz258258258-beep/online-earning/main/apklogo.jpeg"
+            alt="Online Earnings Icon"
+            fetchpriority="high"
+            decoding="async"
+          />
+        </div>
+
+        <div class="app-meta">
+          <span class="app-title">Online Earnings</span>
+          <span class="app-subtitle">Official APK • Fast &amp; Safe</span>
+        </div>
+      </div>
+
+      <button id="downloadBtn" class="download-btn" type="button" onclick="startApkDownload()">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M12 3a1 1 0 0 1 1 1v9.59l2.3-2.3a1 1 0 0 1 1.4 1.42l-4 4a1 1 0 0 1-1.4 0l-4-4a1 1 0 1 1 1.4-1.42l2.3 2.3V4a1 1 0 0 1 1-1zm-7 15a1 1 0 0 1 1 1v1h12v-1a1 1 0 1 1 2 0v2a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1v-2a1 1 0 0 1 1-1z" />
+        </svg>
+        <span>Download</span>
+      </button>
+    </div>
+    <div id="statusToast" class="status-toast"></div>
+  </footer>
+
+  <script>
+    // Jab aap GitHub APK release ka direct download link dein, to yahan replace kar dein:
+    const APK_DOWNLOAD_URL = "";
+
+    // Agar aap neeche wali patti ke app icon ka link baad mein badalna chahein to yahan update kar sakte hain:
+    const APP_ICON_URL = "https://raw.githubusercontent.com/shahidnewaz258258258-beep/online-earning/main/apklogo.jpeg";
+
+    const heroBanner = document.getElementById("heroBanner");
+    const appIcon = document.getElementById("appIcon");
+    const heroSection = document.getElementById("heroSection");
+    const loadingOverlay = document.getElementById("loadingOverlay");
+    const loadingLabel = document.getElementById("loadingLabel");
+
+    // Disable long-press context menu and image dragging across the page
+    document.addEventListener("contextmenu", (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+    }, true);
+
+    document.addEventListener("dragstart", (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+    }, true);
+
+    // Block clicks on the page while overlay is active
+    function blockClicksWhileLoading(e) {
+      if (!loadingOverlay.classList.contains("is-hidden")) {
+        e.preventDefault();
+        e.stopPropagation();
+      }
+    }
+
+    document.addEventListener("click", blockClicksWhileLoading, true);
+
+    function hideOverlayNow(message = "") {
+      if (message) {
+        loadingLabel.textContent = message;
+      }
+      heroSection.style.minHeight = "0";
+      loadingOverlay.classList.add("is-hidden");
+      document.removeEventListener("click", blockClicksWhileLoading, true);
+    }
+
+    function waitForImage(imgEl) {
+      return new Promise((resolve) => {
+        if (imgEl.complete && imgEl.naturalWidth > 0) {
+          resolve(true);
+          return;
+        }
+        imgEl.addEventListener("load", () => resolve(true), { once: true });
+        imgEl.addEventListener("error", () => resolve(false), { once: true });
+      });
+    }
+
+    async function initMediaLoader() {
+      const [bannerOk, iconOk] = await Promise.all([
+        waitForImage(heroBanner),
+        waitForImage(appIcon)
+      ]);
+
+      if (!bannerOk && !iconOk) {
+        loadingLabel.textContent = "Image load nahi ho saki";
+        setTimeout(() => hideOverlayNow(), 1200);
+        return;
+      }
+
+      hideOverlayNow();
+    }
+
+    window.addEventListener("DOMContentLoaded", () => {
+      if (APP_ICON_URL && APP_ICON_URL.trim() !== "") {
+        appIcon.src = APP_ICON_URL.trim();
+      }
+      initMediaLoader();
+    });
+
+    function showStatus(message, isError = false) {
+      const toast = document.getElementById("statusToast");
+      toast.textContent = message;
+      toast.style.color = isError ? "#ffb86c" : "#8be9a8";
+      toast.classList.add("show");
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => {
+        toast.classList.remove("show");
+      }, 3500);
+    }
+
+    function startApkDownload() {
+      if (loadingOverlay && !loadingOverlay.classList.contains("is-hidden")) {
+        return;
+      }
+
+      if (!APK_DOWNLOAD_URL || APK_DOWNLOAD_URL.trim() === "") {
+        showStatus("APK link abhi set nahi hua — link add karte hi download shuru ho jayegi.", true);
+        return;
+      }
+
+      const url = APK_DOWNLOAD_URL.trim();
+      const link = document.createElement("a");
+      link.href = url;
+      link.setAttribute("download", "app-release.apk");
+      link.setAttribute("rel", "noopener noreferrer");
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+
+      showStatus("Download shuru ho rahi hai...");
+    }
+  </script>
+</body>
+</html>
