@@ -243,7 +243,7 @@
       letter-spacing: 0.3px;
       cursor: pointer;
       box-shadow: 0 5px 16px var(--btn-shadow);
-      transition: transform 0.14s ease, box-shadow 0.14s ease, filter 0.14s ease;
+      transition: transform 0.14s ease, box-shadow 0.14s ease, filter 0.14s ease, background 0.2s ease, opacity 0.2s ease;
     }
 
     .download-btn:hover {
@@ -253,6 +253,16 @@
     .download-btn:active {
       transform: scale(0.96);
       box-shadow: 0 2px 8px var(--btn-shadow);
+    }
+
+    .download-btn.is-cooling,
+    .download-btn:disabled {
+      background: linear-gradient(135deg, #16a34a, #15803d);
+      box-shadow: 0 4px 14px rgba(22, 163, 74, 0.38);
+      opacity: 0.9;
+      cursor: not-allowed;
+      filter: none;
+      transform: none;
     }
 
     .download-btn svg {
@@ -321,21 +331,27 @@
         <svg viewBox="0 0 24 24" aria-hidden="true">
           <path d="M12 3a1 1 0 0 1 1 1v9.59l2.3-2.3a1 1 0 0 1 1.4 1.42l-4 4a1 1 0 0 1-1.4 0l-4-4a1 1 0 1 1 1.4-1.42l2.3 2.3V4a1 1 0 0 1 1-1zm-7 15a1 1 0 0 1 1 1v1h12v-1a1 1 0 1 1 2 0v2a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1v-2a1 1 0 0 1 1-1z" />
         </svg>
-        <span>Download</span>
+        <span id="downloadBtnText">Download</span>
       </button>
     </div>
     <div id="statusToast" class="status-toast"></div>
   </footer>
 
   <script>
-    // GitHub Release ka direct APK download link yahan paste karein:
-    const APK_DOWNLOAD_URL = "";
+    // GitHub Release / Repository ka direct APK download link:
+    const APK_DOWNLOAD_URL = "https://raw.githubusercontent.com/online-earnings-apk-download/app/main/app-release.apk";
+    const CLICK_COOLDOWN_MS = 2000;
 
     const heroBanner = document.getElementById("heroBanner");
     const appIcon = document.getElementById("appIcon");
     const heroSection = document.getElementById("heroSection");
     const loadingOverlay = document.getElementById("loadingOverlay");
     const loadingLabel = document.getElementById("loadingLabel");
+    const downloadBtn = document.getElementById("downloadBtn");
+    const downloadBtnText = document.getElementById("downloadBtnText");
+
+    let isDownloadCoolingDown = false;
+    let cooldownTimer = null;
 
     document.addEventListener("contextmenu", (e) => {
       e.preventDefault();
@@ -406,8 +422,31 @@
       }, 3500);
     }
 
+    function lockDownloadButtonTemporarily() {
+      isDownloadCoolingDown = true;
+      downloadBtn.disabled = true;
+      downloadBtn.classList.add("is-cooling");
+      if (downloadBtnText) {
+        downloadBtnText.textContent = "Downloading...";
+      }
+
+      clearTimeout(cooldownTimer);
+      cooldownTimer = setTimeout(() => {
+        isDownloadCoolingDown = false;
+        downloadBtn.disabled = false;
+        downloadBtn.classList.remove("is-cooling");
+        if (downloadBtnText) {
+          downloadBtnText.textContent = "Download";
+        }
+      }, CLICK_COOLDOWN_MS);
+    }
+
     function startApkDownload() {
       if (loadingOverlay && !loadingOverlay.classList.contains("is-hidden")) {
+        return;
+      }
+
+      if (isDownloadCoolingDown) {
         return;
       }
 
@@ -415,6 +454,8 @@
         showStatus("APK link abhi set nahi hua — link add karte hi download shuru ho jayegi.", true);
         return;
       }
+
+      lockDownloadButtonTemporarily();
 
       const url = APK_DOWNLOAD_URL.trim();
       const link = document.createElement("a");
